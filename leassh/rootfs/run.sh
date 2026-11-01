@@ -13,6 +13,10 @@ set -euo pipefail
 CONF_DIR="/config/leassh"
 FLEET="$CONF_DIR/fleet.yaml"
 TOKEN_FILE="$CONF_DIR/ha_api_token"
+CONSOLE_DIR="/opt/leassh-console"
+if [[ -d "$CONSOLE_DIR" ]]; then
+  export LEASSH_CONSOLE_DIR="$CONSOLE_DIR"
+fi
 INTEGRATION_SRC="/opt/leassh-integration"
 INTEGRATION_DST="/config/custom_components/leassh"
 OPTIONS="/data/options.json"

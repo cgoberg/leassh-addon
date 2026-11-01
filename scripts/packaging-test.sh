@@ -17,6 +17,8 @@ version="$(python3 -c 'import yaml;print(yaml.safe_load(open("leassh/config.yml"
 
 grep -q 'ARG INTEGRATION_VERSION=0.3.9' leassh/Dockerfile && ok "integration pinned 0.3.9" || bad "integration pin is not 0.3.9"
 grep -q 'CONF_DIR="/config/leassh"' leassh/rootfs/run.sh && ok "working dir persists at /config/leassh" || bad "working dir is not /config/leassh"
+grep -q 'LEASSH_CONSOLE_DIR' leassh/rootfs/run.sh && ok "Console SPA directory is wired" || bad "Console SPA directory missing"
+grep -q 'leassh-console' leassh/Dockerfile && ok "Console SPA bundle is packaged when published" || bad "Console SPA packaging missing"
 grep -q 'tokens:' leassh/rootfs/run.sh && grep -q '    ha: "${ha_token}"' leassh/rootfs/run.sh && ok "exactly one ha token is rendered" || bad "ha token render missing"
 ! grep -qE '^    (forge|openclaw|admin):' leassh/rootfs/run.sh && ok "no extra API scopes minted" || bad "add-on mints extra API scopes"
 grep -q 'license_token is empty' leassh/rootfs/run.sh && ok "empty-license preflight warning" || bad "missing empty-license warning"
