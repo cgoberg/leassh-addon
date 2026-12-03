@@ -70,17 +70,26 @@ integration_version() {
   jq -r '.version // "unknown"' "$1/manifest.json" 2>/dev/null || echo unknown
 }
 
+# True only when $1 is strictly newer than $2 under version-sort ordering.
+# Used to keep the add-on from overwriting a newer HACS install.
+version_gt() {
+  [[ -n "$1" && -n "$2" && "$1" != "$2" ]] || return 1
+  [[ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" == "$1" ]]
+}
+
 if [[ "$auto_integration" == "true" && -d "$INTEGRATION_SRC" ]]; then
   mkdir -p /config/custom_components
   src_ver="$(integration_version "$INTEGRATION_SRC")"
   dst_ver=""
   [[ -f "$INTEGRATION_DST/manifest.json" ]] && dst_ver="$(integration_version "$INTEGRATION_DST")"
-  if [[ "$src_ver" != "$dst_ver" ]]; then
+  if [[ "$src_ver" == "$dst_ver" ]]; then
+    log_info "Leassh HA integration ${src_ver} already current in custom_components"
+  elif [[ "$src_ver" != "unknown" ]] && { [[ -z "$dst_ver" || "$dst_ver" == "unknown" ]] || version_gt "$src_ver" "$dst_ver"; }; then
     rm -rf "$INTEGRATION_DST"
     cp -r "$INTEGRATION_SRC" "$INTEGRATION_DST"
     log_info "Leassh HA integration ${dst_ver:-absent} -> ${src_ver} in custom_components; restart Home Assistant to load it, then pair with this token."
   else
-    log_info "Leassh HA integration ${src_ver} already current in custom_components"
+    log_info "Keeping existing HA integration ${dst_ver:-unknown} in custom_components (add-on ships ${src_ver}); the add-on never downgrades an integration."
   fi
 fi
 
